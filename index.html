@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Blackout SCP RP</title>
+<link href="https://fonts.googleapis.com/css?family=PT+Mono|PT+Serif:400,700&subset=cyrillic" rel="stylesheet">
+<!--
+  Экран загрузки Blackout SCP RP (sv_loadingurl): бумажное направление отдела кадров Фонда,
+  которое печатается на машинке, пока идёт загрузка; в конце — печать «ДОПУЩЕН».
+  Совместимость со старым браузером GMod (Awesomium ≈ Chrome 18): ES5, -webkit- префиксы, без flex и CSS-переменных.
+  Сцена 1280×720 масштабируется под окно. Открыт не в игре — демо-режим.
+-->
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+body { background: #121215; color: #1d1b18; font-family: "PT Mono", "Courier New", monospace; -webkit-user-select: none; cursor: default; }
+#light { position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  background: -webkit-radial-gradient(50% 45%, ellipse, rgba(255,236,200,.10) 0, rgba(0,0,0,0) 55%);
+  background: radial-gradient(ellipse at 50% 45%, rgba(255,236,200,.10) 0, rgba(0,0,0,0) 55%); }
+
+#stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; margin: -360px 0 0 -640px;
+  -webkit-transform-origin: 50% 50%; transform-origin: 50% 50%; }
+
+/* лист */
+#paper { position: absolute; left: 340px; top: 22px; width: 600px; height: 676px; background: #e8e3d6;
+  box-shadow: 0 30px 60px rgba(0,0,0,.55), 0 2px 0 #d6d0c0; }
+#paper:before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: .5;
+  background: -webkit-radial-gradient(20% 10%, circle, rgba(120,100,60,.10) 0, rgba(0,0,0,0) 40%), -webkit-radial-gradient(85% 90%, circle, rgba(120,100,60,.12) 0, rgba(0,0,0,0) 35%);
+  background: radial-gradient(circle at 20% 10%, rgba(120,100,60,.10) 0, rgba(0,0,0,0) 40%), radial-gradient(circle at 85% 90%, rgba(120,100,60,.12) 0, rgba(0,0,0,0) 35%); }
+#clip { position: absolute; left: 70px; top: -14px; width: 26px; height: 64px; border: 3px solid #8d8f96; border-radius: 13px; border-bottom-color: transparent; }
+
+.in { position: absolute; left: 56px; right: 56px; }
+#head { top: 44px; height: 70px; border-bottom: 2px solid #1d1b18; }
+#head svg { position: absolute; left: 0; top: 0; }
+#head .org { position: absolute; left: 72px; top: 4px; font-family: "PT Serif", Georgia, serif; font-weight: 700; font-size: 22px; letter-spacing: 3px; }
+#head .sub { position: absolute; left: 72px; top: 34px; font-size: 12px; letter-spacing: 1px; color: #4a463e; }
+#head .sec { position: absolute; right: 0; top: 6px; border: 2px solid #a3261e; color: #a3261e; font-size: 11px; letter-spacing: 2px; padding: 3px 8px; font-weight: bold; }
+#head .no { position: absolute; right: 0; top: 40px; font-size: 12px; color: #4a463e; }
+
+#title { top: 132px; font-family: "PT Serif", Georgia, serif; font-size: 17px; font-weight: 700; text-align: center; letter-spacing: 2px; }
+#fields { top: 172px; font-size: 14px; line-height: 27px; }
+.f { border-bottom: 1px dotted #8a8476; height: 27px; white-space: nowrap; overflow: hidden; }
+.f span { color: #6b665a; display: inline-block; width: 150px; }
+#body { top: 300px; height: 190px; font-size: 13px; line-height: 21px; text-align: justify; }
+.rd { background: #1d1b18; color: #1d1b18; }
+#caret { display: inline-block; width: 8px; height: 15px; background: #1d1b18; vertical-align: -2px; -webkit-animation: bl 1s steps(1) infinite; animation: bl 1s steps(1) infinite; }
+@-webkit-keyframes bl { 50% { opacity: 0; } }
+@keyframes bl { 50% { opacity: 0; } }
+
+#mat { top: 500px; font-size: 12px; line-height: 19px; color: #3a362f; }
+#mat .last { color: #6b665a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ink { position: relative; height: 3px; margin-top: 7px; background: rgba(29,27,24,.12); }
+#ink i { position: absolute; left: 0; top: 0; height: 3px; width: 0; background: #1d1b18; }
+
+#sign { top: 580px; height: 60px; font-size: 12px; color: #4a463e; }
+#sign .l { position: absolute; left: 0; top: 30px; }
+#sign .r { position: absolute; right: 0; top: 30px; width: 200px; border-top: 1px solid #1d1b18; text-align: center; padding-top: 2px; }
+#sign .sig { position: absolute; right: 30px; top: 0; font-family: "PT Serif", Georgia, serif; font-style: italic; font-size: 26px; color: #23366e; opacity: 0;
+  -webkit-transition: opacity 1.2s; transition: opacity 1.2s; }
+
+/* печать */
+#stamp { position: absolute; left: 300px; top: 470px; width: 240px; height: 96px; border: 5px solid #a3261e; border-radius: 6px; color: #a3261e; text-align: center;
+  font-family: "PT Serif", Georgia, serif; font-weight: 700; opacity: 0;
+  -webkit-transform: rotate(-9deg) scale(2.4); transform: rotate(-9deg) scale(2.4); }
+#stamp b { display: block; font-size: 38px; letter-spacing: 6px; margin-top: 10px; }
+#stamp small { display: block; font-size: 11px; letter-spacing: 3px; font-family: "PT Mono", monospace; }
+#stamp.on { opacity: .82; -webkit-transform: rotate(-9deg) scale(1); transform: rotate(-9deg) scale(1);
+  -webkit-transition: all .22s cubic-bezier(.5,0,.8,.3); transition: all .22s cubic-bezier(.5,0,.8,.3); }
+
+/* подписи вокруг листа */
+#side { position: absolute; left: 980px; top: 60px; width: 250px; color: #8b8b93; font-size: 12px; line-height: 20px; }
+#side b { display: block; color: #e8e3d6; font-family: "PT Serif", Georgia, serif; font-size: 13px; letter-spacing: 2px; margin-bottom: 8px; }
+#tip { -webkit-transition: opacity .6s; transition: opacity .6s; }
+#pct { position: absolute; left: 980px; bottom: 44px; font-family: "PT Serif", Georgia, serif; font-size: 64px; color: #e8e3d6; line-height: 1; }
+#pct small { font-size: 24px; color: #8b8b93; }
+#state { position: absolute; left: 984px; bottom: 120px; font-size: 12px; color: #8b8b93; letter-spacing: 1px; width: 260px; }
+#brand { position: absolute; left: 48px; top: 60px; width: 250px; color: #8b8b93; font-size: 12px; line-height: 20px; }
+#brand .n { font-family: "PT Serif", Georgia, serif; font-size: 30px; color: #e8e3d6; line-height: 34px; margin-bottom: 10px; }
+#brand .n b { color: #ff8c1e; font-weight: 400; }
+</style>
+</head>
+<body>
+<div id="light"></div>
+<div id="stage">
+  <div id="brand"><div class="n">Blackout<br><b>SCP RP</b></div>Зона 19<br><span id="srv">—</span></div>
+
+  <div id="paper">
+    <div id="clip"></div>
+    <div class="in" id="head">
+      <svg width="56" height="56" viewBox="-340 -340 680 680" id="logo"><g fill="none" stroke="#1d1b18"><circle r="264" stroke-width="70"/><circle r="150" stroke-width="30"/></g><g fill="#1d1b18" id="lg"></g></svg>
+      <div class="org">ФОНД SCP</div>
+      <div class="sub">Зона 19 · Отдел кадров · Форма К-7</div>
+      <div class="sec">СЕКРЕТНО</div>
+      <div class="no">№ <span id="no">0000</span>-D</div>
+    </div>
+    <div class="in" id="title">НАПРАВЛЕНИЕ НА ОБЪЕКТ</div>
+    <div class="in" id="fields">
+      <div class="f"><span>Сотрудник:</span><b id="fsid"></b></div>
+      <div class="f"><span>Класс допуска:</span><b id="fcls"></b></div>
+      <div class="f"><span>Сектор:</span><b id="fmap"></b></div>
+      <div class="f"><span>Дата:</span><b id="fdate"></b></div>
+    </div>
+    <div class="in" id="body"><span id="txt"></span><span id="caret"></span></div>
+    <div class="in" id="mat">
+      <div>Получено материалов: <b id="cnt">—</b></div>
+      <div class="last" id="last">&nbsp;</div>
+      <div id="ink"><i id="inkf"></i></div>
+    </div>
+    <div class="in" id="sign">
+      <div class="l">Начальник отдела кадров</div>
+      <div class="sig">Г. Вейл</div>
+      <div class="r">подпись</div>
+    </div>
+    <div id="stamp"><b>ДОПУЩЕН</b><small>ЗОНА 19 · ОТДЕЛ КАДРОВ</small></div>
+  </div>
+
+  <div id="side"><b>ПРИМЕЧАНИЕ</b><div id="tip"></div></div>
+  <div id="state">Связь с комплексом…</div>
+  <div id="pct">0<small> %</small></div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fit() {
+    var k = Math.min(window.innerWidth / 1280, window.innerHeight / 720), t = "scale(" + k + ")";
+    $("stage").style.webkitTransform = t; $("stage").style.transform = t;
+  }
+  window.onresize = fit; fit();
+
+  // знак Фонда: три выступа и три стрелки к центру
+  (function () {
+    var s = "", a;
+    for (var i = 0; i < 3; i++) {
+      a = i * 120;
+      s += '<rect x="-34" y="-336" width="68" height="58" transform="rotate(' + a + ')"/>';
+      s += '<path d="M0 -26 L-46 -112 L-20 -112 L-20 -228 L20 -228 L20 -112 L46 -112 Z" transform="rotate(' + (a + 180) + ')"/>';
+    }
+    $("lg").innerHTML = s;
+  })();
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  var d = new Date();
+  var today = pad(d.getDate()) + "." + pad(d.getMonth() + 1) + "." + d.getFullYear();
+
+  // ── машинка: очередь строк, печатаются по символу ──
+  var queue = [], typing = false;
+  function type(el, text, cb) { queue.push([el, text, cb]); if (!typing) next(); }
+  function next() {
+    var job = queue.shift();
+    if (!job) { typing = false; return; }
+    typing = true;
+    var el = job[0], text = job[1], i = 0;
+    (function tick() {
+      if (i >= text.length) { if (job[2]) job[2](); return setTimeout(next, 120); }
+      for (var n = 0; n < 2 && i < text.length; n++) { // по 2 символа за удар — текст успевает до конца загрузки
+        var c = text.charAt(i++);
+        if (c === "█") el.insertAdjacentHTML("beforeend", '<span class="rd">█</span>'); else el.appendChild(document.createTextNode(c));
+      }
+      setTimeout(tick, 20 + Math.random() * 30);
+    })();
+  }
+
+  var BODY = "Указанный сотрудник направляется в Зону 19 для прохождения службы. " +
+    "Сотрудник обязан ознакомиться с правилами комплекса (F4 → «Правила»), выполнять распоряжения персонала и службы безопасности, " +
+    "а при объявлении кода КМ — оставаться в своём секторе. Контакт с объектами █████ и ███-682 без сопровождения запрещён. " +
+    "О нарушениях сообщать администрации: символ «@» и текст сообщения в чате.";
+
+  var details = false;
+  function fillFields(sid, map) {
+    if (details) return; details = true;
+    type($("fsid"), sid);
+    type($("fcls"), "D — новый персонал");
+    type($("fmap"), map);
+    type($("fdate"), today);
+    type($("txt"), BODY);
+  }
+
+  // ── прогресс: max(файлы, этап) ──
+  var filesTotal = 0, filesNeeded = 0, stagePct = 2, shown = 0, done = false;
+  function target() {
+    var f = filesTotal > 0 ? 15 + 70 * (filesTotal - filesNeeded) / filesTotal : 0;
+    return Math.min(100, Math.max(stagePct, f));
+  }
+  setInterval(function () {
+    var t = target();
+    shown += (t - shown) * 0.08; if (t - shown < 0.05) shown = t;
+    $("pct").innerHTML = Math.floor(shown) + "<small> %</small>";
+    $("inkf").style.width = shown + "%";
+    if (shown >= 96 && !done) {
+      done = true;
+      $("state").textContent = "Допуск оформлен. Добро пожаловать.";
+      document.querySelector("#sign .sig").style.opacity = 1;
+      setTimeout(function () { $("stamp").className = "on"; }, 700);
+    }
+  }, 50);
+
+  var STAGES = [
+    [/workshop complete/i, "Материалы получены", 60],
+    [/retrieving server info|getting server info/i, "Запрос данных комплекса", 5],
+    [/workshop|mounting addons|downloading addon/i, "Получение материалов Фонда", 12],
+    [/sending client info/i, "Передача личного дела", 86],
+    [/client info sent/i, "Личное дело принято", 90],
+    [/lua/i, "Запуск систем комплекса", 100], // последний этап перед входом — печать ставим сразу
+    [/precach|loading/i, "Подготовка сектора", 80]
+  ];
+  function setStage(name, pct) { if (!done) $("state").textContent = name + "…"; if (pct > stagePct) stagePct = pct; }
+  function cnt() { $("cnt").textContent = Math.max(0, filesTotal - filesNeeded) + " из " + filesTotal; }
+
+  var inGame = false;
+  // ── API загрузочного экрана GMod ──
+  window.GameDetails = function (servername, serverurl, mapname, maxplayers, steamid) {
+    inGame = true;
+    $("srv").textContent = servername || "—";
+    var digits = String(steamid || "").replace(/\D/g, "");
+    $("no").textContent = digits.slice(-4) || "0000";
+    fillFields(steamid || "не установлен", mapname || "—");
+  };
+  window.SetFilesTotal = function (n) { inGame = true; filesTotal = n; cnt(); };
+  window.SetFilesNeeded = function (n) { inGame = true; filesNeeded = n; cnt(); };
+  window.DownloadingFile = function (f) {
+    inGame = true;
+    $("last").textContent = String(f).replace(/^.*[\\\/]/, "");
+    setStage("Получение материалов Фонда", 12);
+  };
+  window.SetStatusChanged = function (s) {
+    inGame = true;
+    for (var j = 0; j < STAGES.length; j++) if (STAGES[j][0].test(s)) { setStage(STAGES[j][1], STAGES[j][2]); return; }
+  };
+
+  // ── примечания ──
+  var TIPS = [
+    "Контент сервера есть в мастерской Steam — подпишитесь заранее, и следующая загрузка пройдёт быстрее.",
+    "F4 — меню профессий, правил и доната. Промокоды вводятся там же.",
+    "Класс D может заслужить повышение: выполняйте поручения персонала.",
+    "Не смотрите на SCP-096. Не отводите взгляд от SCP-173.",
+    "Открытая камера содержания — повод сообщить службе безопасности, а не заглянуть внутрь."
+  ];
+  var ti = Math.floor(Math.random() * TIPS.length);
+  function tip() {
+    $("tip").style.opacity = 0;
+    setTimeout(function () { $("tip").textContent = TIPS[ti++ % TIPS.length]; $("tip").style.opacity = 1; }, 600);
+  }
+  tip(); setInterval(tip, 8000);
+
+  // не в игре: через 1.5 с — демо
+  setTimeout(function () {
+    if (inGame) return;
+    GameDetails("Blackout SCP RP", "", "rp_site19_blackout", 64, "STEAM_0:1:23456789");
+    var F = ["logoscp.png", "173.mdl", "intercom_1.wav", "goc_bh.mdl", "096_scream.wav", "rp_site19_blackout.bsp"], need = 60, k;
+    var steps = [function () { SetStatusChanged("Retrieving server info..."); }, function () { SetStatusChanged("Mounting Addons"); SetFilesTotal(60); SetFilesNeeded(60); }];
+    for (k = 0; k < 60; k++) steps.push(function () { need--; SetFilesNeeded(need); DownloadingFile(F[need % F.length]); });
+    steps.push(function () { SetStatusChanged("Workshop Complete"); }, function () { SetStatusChanged("Sending client info..."); },
+      function () { SetStatusChanged("Client info sent!"); }, function () { SetStatusChanged("Starting Lua..."); stagePct = 100; });
+    var si = 0, iv = setInterval(function () { if (si >= steps.length) return clearInterval(iv); steps[si++](); }, 250);
+  }, 1500);
+})();
+</script>
+</body>
+</html>
