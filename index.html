@@ -114,8 +114,8 @@ body { background: #121215; color: #1d1b18; font-family: "PT Mono", "Courier New
   </div>
 
   <div id="side"><b>ПРИМЕЧАНИЕ</b><div id="tip"></div></div>
-  <div id="state">Связь с комплексом…</div>
   <div id="pct">0<small> %</small></div>
+  <div id="state">Связь с комплексом…</div>
 </div>
 
 <script>
@@ -204,8 +204,8 @@ body { background: #121215; color: #1d1b18; font-family: "PT Mono", "Courier New
     [/lua/i, "Запуск систем комплекса", 100], // последний этап перед входом — печать ставим сразу
     [/precach|loading/i, "Подготовка сектора", 80]
   ];
+  function cnt() { $("cnt").textContent = Math.max(0, filesTotal - filesNeeded) + " из " + filesTotal; }
   function setStage(name, pct) { if (!done) $("state").textContent = name + "…"; if (pct > stagePct) stagePct = pct; }
-  function cnt() { $("cnt").textContent = filesTotal > 0 ? Math.floor(100 * Math.max(0, filesTotal - filesNeeded) / filesTotal) + " %" : "—"; } // проценты, а не «56 из 4794» — число файлов пугает
 
   var inGame = false;
   // ── API загрузочного экрана GMod ──
