@@ -107,7 +107,7 @@ body { background: #121215; color: #1d1b18; font-family: "PT Mono", "Courier New
     </div>
     <div class="in" id="sign">
       <div class="l">Начальник отдела кадров</div>
-      <div class="sig">Г. Вейл</div>
+      <div class="sig">Нексус Н.</div>
       <div class="r">подпись</div>
     </div>
     <div id="stamp"><b>ДОПУЩЕН</b><small>ЗОНА 19 · ОТДЕЛ КАДРОВ</small></div>
@@ -163,7 +163,7 @@ body { background: #121215; color: #1d1b18; font-family: "PT Mono", "Courier New
 
   var BODY = "Указанный сотрудник направляется в Зону 19 для прохождения службы. " +
     "Сотрудник обязан ознакомиться с правилами комплекса (F4 → «Правила»), выполнять распоряжения персонала и службы безопасности, " +
-    "а при объявлении кода КМ — оставаться в своём секторе. Контакт с объектами █████ и ███-682 без сопровождения запрещён. " +
+    "а при объявлении кода КМ — оставаться в своём секторе. Контакт с объектами █████ и ██████ без сопровождения запрещён. " +
     "О нарушениях сообщать администрации: символ «@» и текст сообщения в чате.";
 
   var details = false;
@@ -241,7 +241,7 @@ body { background: #121215; color: #1d1b18; font-family: "PT Mono", "Courier New
     $("tip").style.opacity = 0;
     setTimeout(function () { $("tip").textContent = TIPS[ti++ % TIPS.length]; $("tip").style.opacity = 1; }, 600);
   }
-  tip(); setInterval(tip, 8000);
+  tip(); setInterval(tip, 8000)
 
   // не в игре: через 1.5 с — демо
   setTimeout(function () {
